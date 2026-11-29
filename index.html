@@ -79,7 +79,10 @@
   :focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 
   /* 머리글 */
-  .site-header{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:baseline;padding:26px var(--pad);background:rgba(244,245,243,.92);backdrop-filter:blur(6px);z-index:10;font-size:16px}
+  .site-header{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:baseline;padding:26px var(--pad);background:var(--wall);z-index:10;font-size:16px}
+  /* 작품 크게 보기가 열려 있는 동안에는 머리글을 숨겨요.
+     고정 머리글이 덮개 아래에 깔려 있으면 화면을 넘길 때 잔상이 남는 기기가 있어요. */
+  html.modal-open .site-header{display:none}
   /* 작가 도장 로고. 글씨와 같은 색(currentColor)이라 한 덩어리로 보여요. */
   .site-name{display:inline-flex;align-items:center;gap:11px}
   .site-logo{width:28px;height:28px;flex-shrink:0;display:block}
@@ -289,6 +292,8 @@
     /* 대표작이 바뀔 때 살짝 사라졌다 나타나요 */
     .hero-art .art,.hero-label .label{transition:opacity .42s ease}
     .hero-art.swap .art,.hero-label.swap .label{opacity:0}
+    /* 새 그림이 들어온 첫 순간에도 투명하게 시작해서 부드럽게 올라와요 */
+    .hero-art.enter .art,.hero-label.enter .label{opacity:0;transition:none}
     .hero-dots button{transition:background .3s ease}
     @keyframes hang{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
     @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -794,7 +799,17 @@ function goHero(pos){
   heroPos=pos;
   if(stillMotion){ paintHero(); return; }   // 화면 움직임을 줄여 둔 분에게는 바로 바뀌어요
   heroArt.classList.add("swap"); heroLabel.classList.add("swap");
-  setTimeout(()=>{ paintHero(); heroArt.classList.remove("swap"); heroLabel.classList.remove("swap"); }, 430);
+  setTimeout(()=>{
+    /* 사라진 자리에 새 그림을 투명한 채로 깔아 둔 다음,
+       한 프레임 뒤에 서서히 띄워요. 예전에는 사라지기만 하고
+       새 그림이 툭 나타나서 잔상처럼 보였어요. */
+    heroArt.classList.add("enter"); heroLabel.classList.add("enter");
+    paintHero();
+    heroArt.classList.remove("swap"); heroLabel.classList.remove("swap");
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      heroArt.classList.remove("enter"); heroLabel.classList.remove("enter");
+    }));
+  }, 430);
 }
 function restartHeroTimer(){
   clearInterval(heroTimer);
@@ -925,7 +940,7 @@ const vArt=document.getElementById("vArt");
    예: ...Dalyeoneo_nook/#Dp-2026-001 — 이 주소를 보내면 상대방 화면에서 그 작품이 바로 열려요. */
 const workKey = wk => String((wk && (wk.number || wk._file)) || "").trim();
 function openViewer(i, fromHash){
-  vIndex=i; if(!viewer.open) viewer.showModal(); renderViewer();
+  vIndex=i; if(!viewer.open) viewer.showModal(); syncModalFlag(); renderViewer(); preloadNeighbors();
   const key=workKey(works[i]);
   if(fromHash || !key) return;
   const hash="#"+encodeURIComponent(key);
@@ -948,7 +963,12 @@ function fitViewer(){
   art.style.width=w+"px"; art.style.height=h+"px";
 }
 window.addEventListener("resize",()=>{ if(viewer.open) fitViewer(); });
-viewer.addEventListener("close",()=>{ vArt.innerHTML=""; }); // 닫으면 영상 재생도 멈춤
+/* 덮개가 하나라도 열려 있으면 머리글을 숨겨요(잔상 방지). */
+function syncModalFlag(){
+  const open = !!document.querySelector("dialog[open]");
+  document.documentElement.classList.toggle("modal-open", open);
+}
+viewer.addEventListener("close",()=>{ vArt.innerHTML=""; syncModalFlag(); }); // 닫으면 영상 재생도 멈춤
 function renderViewer(){
   const wk=works[vIndex], list=visibleIndexes(), pos=list.indexOf(vIndex);
   vArt.innerHTML=mediaHTML(wk);
@@ -965,6 +985,16 @@ function renderViewer(){
   document.getElementById("vShows").innerHTML = shows.length ? `<p class="shows-h">출품 전시</p><ul>${shows.join("")}</ul>` : "";
   document.getElementById("vCount").textContent = pos>=0 ? `${pos+1} / ${list.length}` : "";
 }
+/* 이전·다음 작품 사진을 미리 받아둬요. 넘길 때 빈 칸이 보이지 않게요. */
+function preloadNeighbors(){
+  const list=visibleIndexes(), pos=list.indexOf(vIndex);
+  if(pos<0) return;
+  [-1, 1].forEach(d => {
+    const wk = works[list[(pos + d + list.length) % list.length]];
+    if (wk && wk.image) { const im = new Image(); im.src = wk.image; }
+  });
+}
+
 function step(dir){
   const list=visibleIndexes(); let pos=list.indexOf(vIndex);
   if(pos<0) pos=0;
@@ -998,12 +1028,14 @@ function openShow(id){
     ${it.desc?`<p class="desc">${it.desc}</p>`:""}
     ${ws.length?`<div class="shows"><p class="shows-h">출품작</p><ul>${ws.map(({w,i})=>`<li><button type="button" data-open="${i}">${w.title}</button><span class="y">${w.year}</span></li>`).join("")}</ul></div>`:""}`;
   if(!showViewer.open) showViewer.showModal();
+  syncModalFlag();
 }
 document.getElementById("sInfo").addEventListener("click",e=>{
   const b=e.target.closest("button[data-open]"); if(!b) return;
   showViewer.close(); openViewer(+b.dataset.open);
 });
 document.getElementById("sClose").onclick=()=>showViewer.close();
+showViewer.addEventListener("close", syncModalFlag);
 
 /* ---------- 작가 노트 줄바꿈: 한 줄이 넘치면 자연스럽게 흐르도록 ---------- */
 const aboutBody=document.querySelector(".about-body");
