@@ -312,7 +312,10 @@
   }
 
   @media (max-width:900px){
-    .hero{grid-template-columns:1fr;align-items:start;align-content:start;gap:22px;padding-top:104px}
+    /* 가로로 넓은 작품이 걸리면 첫 화면이 한 화면 높이를 억지로 채우느라
+       아래쪽에 빈칸이 크게 남아요. 좁은 화면에서는 내용 높이에 맞춰요. */
+    .hero{grid-template-columns:1fr;align-items:start;align-content:start;gap:22px;
+          min-height:auto;padding-top:104px;padding-bottom:56px}
     .hero-art,.hero-label,.hero-intro{grid-column:1}
     .hero-art{--hero-h:42svh}
     .hero-intro{order:-1;margin-top:0}
