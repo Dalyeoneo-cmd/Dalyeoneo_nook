@@ -129,6 +129,14 @@
   .more-wrap[hidden]{display:none}
   .more-btn{font-size:14px;padding:12px 26px;border:1px solid var(--line);color:var(--ink);transition:border-color .2s,color .2s}
   .more-btn:hover{border-color:var(--accent);color:var(--accent)}
+  /* 가상 갤러리로 가는 자리 */
+  .gallery-lead{font-size:15px;line-height:1.95;color:var(--ink);margin:0 0 26px;max-width:52ch}
+  .gallery-lead .sub{display:block;font-size:13.5px;color:var(--muted);margin-top:8px}
+  .go-btn{display:inline-flex;align-items:center;gap:10px;font-size:14px;padding:13px 26px;
+          border:1px solid var(--line);color:var(--ink);transition:border-color .2s,color .2s}
+  .go-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .go-btn .arw{font-size:13px;color:var(--muted)}
+  .go-btn:hover .arw{color:var(--accent)}
   .more-btn .count{color:var(--muted);margin-left:10px;font-size:12.5px;font-variant-numeric:tabular-nums}
   .work button{display:block;width:100%;text-align:left;cursor:zoom-in}
   .work figcaption{margin-top:14px;font-size:13px;color:var(--muted);width:max-content;max-width:240px}
@@ -374,6 +382,15 @@
     <div class="wall" id="wall" aria-busy="true"><p class="loading-note">작품을 불러오는 중…</p></div>
     <div class="more-wrap" id="moreWrap" hidden><button type="button" class="more-btn" id="moreBtn">작품 더 보기<span class="count" id="moreCount"></span></button></div>
     <p class="scale-note">회화와 입체 작품은 실제 크기의 비율에 맞춰 걸려 있습니다. 누르면 크게 보거나 재생할 수 있습니다.</p>
+  </section>
+
+  <section id="gallery" class="split">
+    <h2>가상 갤러리</h2>
+    <div>
+      <p class="gallery-lead">화면 속 전시장을 직접 걸어 다니며 작품을 볼 수 있어요.
+        <span class="sub">새 창에서 열려요.</span></p>
+      <a class="go-btn" href="gallery/" target="_blank" rel="noopener">달연어의 가상 갤러리<span class="arw" aria-hidden="true">↗</span></a>
+    </div>
   </section>
 
   <section id="about" class="split">
