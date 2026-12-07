@@ -44,13 +44,22 @@ button:focus-visible{outline:2px solid #4a6a8a;outline-offset:2px}
   <button role="menuitemradio" data-k="night" aria-checked="false">밤</button>
 </div>
 <button id="mini" type="button" aria-label="지도와 작품 목록 열기"><svg id="miniSvg" viewBox="-3 -3 106 96" aria-hidden="true"></svg></button>
+<button id="miniFold" type="button" aria-label="지도 접기" aria-expanded="true"></button>
 <style>
-#mini{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;width:104px;height:96px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer}
+#mini{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;width:128px;height:118px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer}
+#miniFold{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) - 8px);right:128px;width:26px;height:26px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer;z-index:3}
+#miniFold svg{width:14px;height:14px}
+#miniFold::after{content:"";position:absolute;inset:-9px}
+body.mapFolded #mini{display:none}
+body.mapFolded #miniFold{top:max(14px,env(safe-area-inset-top));right:14px;width:42px;height:42px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body.mapFolded #miniFold svg{width:20px;height:20px}
+body.mapFolded #miniFold::after{inset:0}
+body.mapFolded #where{top:calc(max(14px,env(safe-area-inset-top)) + 50px)}
 #mini svg{width:100%;height:100%;display:block}
 
 #ecard label.f span.mrow{display:flex;gap:8px;align-items:stretch;margin:0;color:inherit;font-size:inherit}.mrow select{flex:1;min-width:0}#fMusicTry{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 #tl{position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;display:flex;align-items:center;gap:8px;z-index:3}
-#where{top:calc(max(14px,env(safe-area-inset-top)) + 104px);right:14px;max-width:calc(100vw - 140px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#where{top:calc(max(14px,env(safe-area-inset-top)) + 126px);right:14px;width:128px;box-sizing:border-box;padding:0;border:7px solid transparent;border-width:7px 10px;outline:1px solid var(--line);outline-offset:-1px;border-radius:12px;text-align:center;font-size:13px;line-height:1.35;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #tod,#snd{position:relative;width:42px;height:42px;flex:none;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--glass);color:var(--ink);cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #tod svg,#snd svg{width:20px;height:20px}
 #tod .auto{position:absolute;right:-2px;bottom:-2px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:var(--ink);color:#fff;font-size:9px;font-weight:500;line-height:16px;text-align:center}
@@ -635,11 +644,11 @@ window.showList = function(why){
       let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       for (let i = 0; i < 70; i++){ g.fillStyle = `rgba(255,255,255,${(0.3 + rnd() * 0.7) * p.stars})`; g.fillRect(rnd() * sz, rnd() * sz, 1.4, 1.4); }
     }
-    if (p.moon){
+    if (p.moonA > 0.001){
       /* 달과 달무리 */
       /* 천창은 가로 1.8m × 세로 6m라, 캔버스에서 세로를 눌러 그려야 둥글게 보임 */
       const r = sz * 0.16;
-      g.save(); g.translate(sz * 0.55, sz * 0.4); g.scale(1, sw / sd);
+      g.save(); g.globalAlpha = p.moonA; g.translate(sz * 0.55, sz * 0.4); g.scale(1, sw / sd);
       const halo = g.createRadialGradient(0, 0, r * 0.8, 0, 0, r * 3.2);
       halo.addColorStop(0, 'rgba(220,230,255,.45)'); halo.addColorStop(1, 'rgba(220,230,255,0)');
       g.fillStyle = halo; g.fillRect(-sz, -sz * 4, sz * 2, sz * 8);
@@ -653,18 +662,46 @@ window.showList = function(why){
   const moon = new THREE.SpotLight(0xc4d4ff, 0, 9, 0.5, 1, 1);
   moon.position.set(smx, SKY.top, smz); moon.target.position.set(smx, 0, smz); scene.add(moon, moon.target);
   /* 빛의 방 작품 조명은 시간대별로 따로: 밤에는 달빛이 들어오니 줄임 */
-  const spotMul = l => l.userData.room ? (TOD[todKey].roomSpot ?? TOD[todKey].spot) : TOD[todKey].spot;
-  function applyTod(key){
-    const p = TOD[key]; todKey = key; TOD_SPOT = p.spot;
-    paintSky(p);
-    hemi.color.setHex(p.hemi[0]); hemi.groundColor.setHex(p.hemi[1]); hemi.intensity = p.hemi[2];
-    amb.intensity = p.amb;
-    sun.color.setHex(p.sun[0]); sun.intensity = p.sun[1];
-    sun.position.set(smx + p.sun[2], 10, smz + 1);
-    glow.color.setHex(p.glow[0]); glow.opacity = Math.min(1, p.glow[1] * 1.7);
-    moon.intensity = p.moonLight || 0;
-    patch.position.x = smx + p.glow[2];
+  /* 시간대 값을 섞을 수 있는 형태로 정리. 바꿀 때 이전 값에서 새 값으로 천천히 섞어 넘어감 */
+  const normTod = p => ({sky:[p.sky[0], p.sky[1]], stars:p.stars || 0, moonA:p.moon ? 1 : 0, hemi:p.hemi.slice(), amb:p.amb, sun:p.sun.slice(), glow:p.glow.slice(), moonLight:p.moonLight || 0, spot:p.spot, roomSpot:p.roomSpot ?? p.spot});
+  const _ca = new THREE.Color(), _cb = new THREE.Color();
+  const mixHex = (a, b, t) => _ca.set(a).lerp(_cb.set(b), t).getHex();
+  const mixCss = (a, b, t) => '#' + _ca.set(a).lerp(_cb.set(b), t).getHexString();
+  const lerp = (a, b, t) => a + (b - a) * t;
+  function mixTod(a, b, t){
+    return {sky:[mixCss(a.sky[0], b.sky[0], t), mixCss(a.sky[1], b.sky[1], t)], stars:lerp(a.stars, b.stars, t), moonA:lerp(a.moonA, b.moonA, t),
+      hemi:[mixHex(a.hemi[0], b.hemi[0], t), mixHex(a.hemi[1], b.hemi[1], t), lerp(a.hemi[2], b.hemi[2], t)], amb:lerp(a.amb, b.amb, t),
+      sun:[mixHex(a.sun[0], b.sun[0], t), lerp(a.sun[1], b.sun[1], t), lerp(a.sun[2], b.sun[2], t)],
+      glow:[mixHex(a.glow[0], b.glow[0], t), lerp(a.glow[1], b.glow[1], t), lerp(a.glow[2], b.glow[2], t)],
+      moonLight:lerp(a.moonLight, b.moonLight, t), spot:lerp(a.spot, b.spot, t), roomSpot:lerp(a.roomSpot, b.roomSpot, t)};
+  }
+  let curTod = normTod(TOD[todKey]), todTween = null;
+  const spotMul = l => l.userData.room ? curTod.roomSpot : curTod.spot;
+  function setTodLight(q){
+    curTod = q; TOD_SPOT = q.spot;
+    paintSky(q);
+    hemi.color.setHex(q.hemi[0]); hemi.groundColor.setHex(q.hemi[1]); hemi.intensity = q.hemi[2];
+    amb.intensity = q.amb;
+    sun.color.setHex(q.sun[0]); sun.intensity = q.sun[1];
+    sun.position.set(smx + q.sun[2], 10, smz + 1);
+    glow.color.setHex(q.glow[0]); glow.opacity = Math.min(1, q.glow[1] * 1.7);
+    moon.intensity = q.moonLight;
+    patch.position.x = smx + q.glow[2];
     LIGHTS.forEach(l => { l.intensity = l.userData.base * spotMul(l); });
+    dirty = true;
+  }
+  /* 매 프레임 호출: 진행 중인 시간대 전환을 1.8초에 걸쳐 부드럽게 */
+  function stepTod(dt){
+    if (!todTween) return;
+    todTween.t = Math.min(1, todTween.t + dt / 1.8);
+    const e = todTween.t * todTween.t * (3 - 2 * todTween.t);
+    setTodLight(mixTod(todTween.from, todTween.to, e));
+    if (todTween.t >= 1) todTween = null;
+  }
+  function applyTod(key, instant){
+    const p = TOD[key]; todKey = key;
+    if (instant) { todTween = null; setTodLight(normTod(p)); }
+    else todTween = {from:curTod, to:normTod(p), t:0};
     const b = document.getElementById('tod');
     if (b){
       b.innerHTML = (TOD_SVG[key] || TOD_SVG.afternoon) + (todMode === 'auto' ? '<span class="auto" aria-hidden="true">A</span>' : '');
@@ -1219,6 +1256,22 @@ window.showList = function(why){
   function openMap(){ lastFocus = document.activeElement; drawPanel(); $('mapPanel').classList.add('open'); $('mclose').focus(); }
   function closeMap(){ $('mapPanel').classList.remove('open'); if (lastFocus && lastFocus !== $('mini')) lastFocus.focus(); }
   $('mini').addEventListener('click', openMap);
+  /* 지도 접기: 접으면 작은 지도 아이콘만 남고, 누르면 다시 펼침. 이 기기에 기억 */
+  (() => {
+    const b = $('miniFold');
+    const FOLD = SV('<path d="M6 12h12"/>');
+    const MAP = SV('<path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/>');
+    const set = folded => {
+      document.body.classList.toggle('mapFolded', folded);
+      b.innerHTML = folded ? MAP : FOLD;
+      b.setAttribute('aria-label', folded ? '지도 펼치기' : '지도 접기'); b.title = folded ? '지도 펼치기' : '지도 접기';
+      b.setAttribute('aria-expanded', String(!folded));
+      try { localStorage.setItem('mapFolded', folded ? '1' : ''); } catch (e) {}
+    };
+    let start = false; try { start = localStorage.getItem('mapFolded') === '1'; } catch (e) {}
+    set(start);
+    b.addEventListener('click', () => set(!document.body.classList.contains('mapFolded')));
+  })();
   $('mclose').addEventListener('click', closeMap);
   $('mapPanel').addEventListener('click', e => { if (e.target === $('mapPanel')) closeMap(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('mapPanel').classList.contains('open')) closeMap(); });
@@ -1649,6 +1702,7 @@ window.showList = function(why){
     now = now || performance.now();
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (anim){ step(dt); dirty = true; }
+    stepTod(dt);
     if (cardPulse && cardPulse.t >= 0){
       cardPulse.t += dt;
       const p = cardPulse.t / 2.6;
@@ -1659,7 +1713,7 @@ window.showList = function(why){
     if (dirty){ camera.rotation.set(pitch, yaw, 0); renderer.render(scene, camera); updateMini(); dirty = false; }
     requestAnimationFrame(loop);
   }
-  applyTod(todKey); goTo(0); resize(); loop();
+  applyTod(todKey, true); goTo(0); resize(); loop();
 }
 </script>
 </body>
