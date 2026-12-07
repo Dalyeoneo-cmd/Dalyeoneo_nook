@@ -696,7 +696,7 @@ window.showList = function(why){
      멈춘 뒤 다시 시작할 때마다 방향이 바뀜 (왼쪽 → 멈춤 → 오른쪽 → 멈춤 …) */
   if (FILM.on){
     let lastT = 0, lx = 0, ly = 0, nextDir = 1;
-    renderer.domElement.addEventListener('pointerup', e => {
+    $('view').addEventListener('pointerup', e => {
       const now = performance.now();
       if (now - lastT < 320 && Math.hypot(e.clientX - lx, e.clientY - ly) < 30){
         if (FILM.dir){ FILM.dir = 0; } else { FILM.dir = nextDir; nextDir = -nextDir; }
