@@ -135,6 +135,7 @@
   .gal-meta{font-size:13px;color:var(--muted);margin:14px 0 26px;letter-spacing:.01em}
   /* 둘레만 두른 버튼은 '작품 더 보기'와 똑같아 보여서, 여기는 채운 버튼을 써요 */
   .go-btn{display:inline-flex;align-items:center;gap:11px;font-size:14.5px;padding:15px 30px;
+          font-weight:500;letter-spacing:.01em;
           background:var(--ink);color:var(--wall);border:1px solid var(--ink);
           transition:background .2s,border-color .2s}
   .go-btn:hover{background:var(--accent);border-color:var(--accent)}
@@ -1082,7 +1083,7 @@ const navLinks=[...document.querySelectorAll(".site-nav a")];
 const io=new IntersectionObserver(entries=>{
   entries.forEach(en=>{ if(en.isIntersecting){ navLinks.forEach(a=>a.setAttribute("aria-current", a.getAttribute("href")==="#"+en.target.id)); } });
 },{rootMargin:"-45% 0px -50% 0px"});
-["works","about","cv","contact"].forEach(id=>io.observe(document.getElementById(id)));
+["gallery","works","about","cv","contact"].forEach(id=>io.observe(document.getElementById(id)));
 
 /* ---------- 문의 메일 ---------- */
 const TO=pv("email")||"chicdotori00@gmail.com";
