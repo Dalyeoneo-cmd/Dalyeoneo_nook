@@ -46,8 +46,8 @@ button:focus-visible{outline:2px solid #4a6a8a;outline-offset:2px}
 <button id="mini" type="button" aria-label="지도와 작품 목록 열기"><svg id="miniSvg" viewBox="-3 -3 106 96" aria-hidden="true"></svg></button>
 <button id="miniFold" type="button" aria-label="지도 접기" aria-expanded="true"></button>
 <style>
-#mini{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;width:128px;height:118px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer}
-#miniFold{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) - 8px);right:128px;width:26px;height:26px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer;z-index:3}
+#mini{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;width:116px;height:107px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer}
+#miniFold{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) - 8px);right:116px;width:26px;height:26px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer;z-index:3}
 #miniFold svg{width:14px;height:14px}
 #miniFold::after{content:"";position:absolute;inset:-9px}
 body.mapFolded #mini{display:none}
@@ -59,7 +59,7 @@ body.mapFolded #where{top:calc(max(14px,env(safe-area-inset-top)) + 50px)}
 
 #ecard label.f span.mrow{display:flex;gap:8px;align-items:stretch;margin:0;color:inherit;font-size:inherit}.mrow select{flex:1;min-width:0}#fMusicTry{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 #tl{position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;display:flex;align-items:center;gap:8px;z-index:3}
-#where{top:calc(max(14px,env(safe-area-inset-top)) + 126px);right:14px;width:128px;box-sizing:border-box;padding:0;border:7px solid transparent;border-width:7px 10px;outline:1px solid var(--line);outline-offset:-1px;border-radius:12px;text-align:center;font-size:13px;line-height:1.35;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#where{top:calc(max(14px,env(safe-area-inset-top)) + 115px);right:14px;width:116px;box-sizing:border-box;padding:0;border:7px solid transparent;border-width:7px 8px;outline:1px solid var(--line);outline-offset:-1px;border-radius:12px;text-align:center;font-size:12px;line-height:1.35;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #tod,#snd{position:relative;width:42px;height:42px;flex:none;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--glass);color:var(--ink);cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #tod svg,#snd svg{width:20px;height:20px}
 #tod .auto{position:absolute;right:-2px;bottom:-2px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:var(--ink);color:#fff;font-size:9px;font-weight:500;line-height:16px;text-align:center}
@@ -626,7 +626,7 @@ window.showList = function(why){
   };
   const TOD = {
     dawn:{label:'새벽', moonLight:0.35, sky:['#6f7fa8', '#e8b9a4'], stars:0.25, hemi:[0xc8d0ec, 0x8e8a96, 0.34], amb:0.07, sun:[0xb8c6ef, 0.14, -2], glow:[0xc9d4f2, 0.08, -0.2], spot:1.1},
-    morning:{label:'오전', sky:['#bcd7ea', '#eef5fa'], stars:0, hemi:[0xffffff, 0xc4bcae, 0.72], amb:0.15, sun:[0xffffff, 0.45, 2], glow:[0xfff8ec, 0.22, -0.4], spot:0.9},
+    morning:{label:'오전', sky:['#8cc2ea', '#d4eaf8'], stars:0, hemi:[0xffffff, 0xc4bcae, 0.72], amb:0.15, sun:[0xffffff, 0.45, 2], glow:[0xfff8ec, 0.22, -0.4], spot:0.9},
     afternoon:{label:'오후', sky:['#8fbbdd', '#f1d9ad'], stars:0, hemi:[0xfff3e2, 0xc9b9a2, 0.62], amb:0.12, sun:[0xffd6a0, 0.6, -3], glow:[0xffd9a3, 0.32, -0.9], spot:1.0},
     night:{label:'밤', roomSpot:0.85, moonLight:2.4, sky:['#0e1a3d', '#24366a'], stars:1, moon:true, hemi:[0x8a9ccc, 0x4a4a58, 0.24], amb:0.07, sun:[0xa9c0ff, 0.32, 1.5], glow:[0xbcd2ff, 0.26, -0.5], spot:1.25}
   };
@@ -1464,7 +1464,7 @@ window.showList = function(why){
     const seg = []; let len = 0;
     for (let i = 1; i < pts.length; i++){ const d = Math.hypot(pts[i].x - pts[i-1].x, pts[i].z - pts[i-1].z); seg.push(d); len += d; }
     anim = {pts, seg, len, dur:Math.max(1.4, len / WALK_SPEED), t:0, turn:-1, to:j, y0:0, e0:eye, e1:to.eye || EYE};
-    $('where').textContent = '이동 중 · ' + STOPS[j].name; $('sit').hidden = true;
+    $('where').textContent = '→ ' + STOPS[j].name; $('sit').hidden = true;
     if (!hinted){ hinted = true; $('hint').classList.add('gone'); }
   }
   function pointAt(a, s){
