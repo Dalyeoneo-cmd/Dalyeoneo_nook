@@ -12,6 +12,13 @@
       "photo": "/images/mw3hkbqh-g71s0okr.png"
     },
     {
+      "visible": true,
+      "title": "달연어의 가상 갤러리",
+      "sub": "작은 3D 전시장",
+      "url": "https://dalyeoneo-cmd.github.io/Dalyeoneo_nook/gallery/",
+      "photo": "/images/d447f47a3294f792740c39db.png"
+    },
+    {
       "visible": false,
       "title": "달연어 유튜브",
       "sub": "영상 작업, 작업 과정, 그리고 취미 활동",
@@ -47,8 +54,8 @@
       "meta": "레온갤러리 성수HQ"
     },
     {
-      "date": "2026-12-12",
-      "end": "2026-12-18",
+      "date": "2027-01-23",
+      "end": "2027-01-29",
       "title": "code name: color 8회",
       "meta": "서울시 종로구 삼청로"
     }
