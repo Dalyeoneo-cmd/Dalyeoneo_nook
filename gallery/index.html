@@ -296,7 +296,7 @@ body.mapFolded #where{top:calc(max(14px,env(safe-area-inset-top)) + 50px)}
   </div>
 </div>
 
-<script id="exhibit" type="application/json">{"title":"바라기","subtitle":"빛을 바라보고, 빛을 바라다","artist":"달연어 Dal Yeon-eo","period":"상설 전시 · 24시간","intro":"바라기는 무언가를 향해 고개를 드는 일입니다. 해를 바라보는 해바라기처럼, 저녁 서쪽 하늘에 뜨는 개밥바라기처럼, 이 전시의 작품들은 저마다의 빛을 향해 몸을 기울입니다.\n전시는 감각에서 시작합니다. 초록색으로 울리는 〈여름 소리〉, 터지며 빛과 어둠을 만드는 〈Poping Flowers : 불꽃놀이〉, 말랑거리고 미끌거리는 〈촉감놀이〉를 지나면, 눈앞을 흐리는 네온의 〈빛 바라다〉, 스스로를 소모하며 같은 구조로 되돌아오는 〈연쇄; 순환〉, 반짝이는 〈개밥바라기〉가 이어집니다.\n고개를 들어 해를 바라보는 〈해 바라기〉를 지나 빛의 방에 들어서면, 모든 것을 쏟아부은 끝이 아무것도 없는 순수한 시작이었다고 말하는 〈말로: 빛의 종착지〉가 기다립니다. 그리고 전시는 〈해 바라기 Reprise〉와 함께, 언제나 그랬듯 다시 고개를 드는 자리로 돌아옵니다.\n천천히 걸으며, 당신이 바라는 빛을 찾아보시길 바랍니다.","slots":{"W1":"20261116-210033","W2":"20261108-233743","W3":"20260912-025506","W4":"20260930-001015","N1":"20260911-222528","N2":"20260911-225833","N3":"20260911-230814","D1":"20260930-010553","D2":"20261105-161401","R1":"20260912-024132","R2":"20260912-024222","HERO":"20260911-120000"},"contacts":{"instagram":"https://www.instagram.com/dal_yeoneo_nook/","youtube":"https://www.youtube.com/@Dalyeoneo_xwx","homepage":"https://dalyeoneo-cmd.github.io/Dalyeoneo_nook/","email":"chicdotori00@gmail.com"},"poster":"20260911-222528","posterLayout":"D"}</script>
+<script id="exhibit" type="application/json">{"title":"바라기","subtitle":"빛을 바라보고, 빛을 바라다","artist":"달연어 Dal Yeon-eo","period":"상설 전시 · 24시간","intro":"바라기는 무언가를 향해 고개를 드는 일입니다. 해바라기처럼, 저녁 하늘의 개밥바라기처럼, 이 전시의 작품들은 저마다의 빛을 향해 몸을 기울입니다.\n\n〈꽃 빛〉에서 시작해 〈해 바라기〉와 〈빛 바라다〉, 〈개밥바라기〉를 지나면, 빛의 방에서 〈말로: 빛의 종착지〉가 기다립니다. 모든 것을 쏟아부은 끝이 아무것도 없는 순수한 시작이었다는 이야기입니다.\n\n천천히 걸으며, 당신이 바라는 빛을 찾아보시길 바랍니다.","slots":{"W1":"20261105-161401","W2":"20260930-010553","W3":"20260912-024649","N1":"20260911-222528","N2":"20260912-025506","N3":"20260911-230814","R1":"20260912-024132","R2":"20260912-024222","HERO":"20260911-120000"},"contacts":{"instagram":"https://www.instagram.com/dal_yeoneo_nook/","youtube":"https://www.youtube.com/@Dalyeoneo_xwx","homepage":"https://dalyeoneo-cmd.github.io/Dalyeoneo_nook/","email":"chicdotori00@gmail.com"},"poster":"20260911-222528","posterLayout":"D","music":"kalimba"}</script>
 <style>
 #listmode{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--paper);color:var(--ink);word-break:keep-all;padding:max(28px,env(safe-area-inset-top)) 20px 48px}
 #listmode .lw{max-width:640px;margin:0 auto}
@@ -784,28 +784,39 @@ window.showList = function(why){
     const pw = 2.6, ph = 2.45, cw = 1600, ch = Math.round(cw * ph / pw);
     const c = document.createElement('canvas'); c.width = cw; c.height = ch;
     const g = c.getContext('2d');
-    /* 제목 → 부제 → (간격) → 작가명 → 운영 문구 → 구분선 → 서문. 위에서부터 차례로 쌓음 */
-    let y = 0;
-    const put = (text, font, color, size, gapBefore) => {
-      y += gapBefore + size; g.fillStyle = color; g.font = font; textAt(g, text, 60, y);
-    };
-    put(EXHIBIT.title || '', '500 104px "Noto Serif KR", serif', '#22211f', 104, 40);
-    /* 부제는 제목 오른쪽 같은 줄에. 자리가 모자라면 다음 줄로 */
+    /* 제목 → 부제 → 작가명 → 운영 문구 → 구분선 → 서문.
+       서문 길이에 맞춰: 먼저 전체 높이를 재고, 벽면 세로 가운데에 오도록 위아래 여백을 나눔.
+       길어서 넘치면 본문 글자를 조금씩 줄여서 맞춤 */
     const sub = (EXHIBIT.subtitle || '').trim();
-    if (sub){
-      const tw = g.measureText(EXHIBIT.title || '').width;
-      g.font = '400 46px "Noto Serif KR", serif';
-      if (60 + tw + 44 + g.measureText(sub).width <= cw - 60){ g.fillStyle = '#4a4843'; textAt(g, sub, 60 + tw + 44, y); }
-      else put(sub, '400 46px "Noto Serif KR", serif', '#4a4843', 46, 26);
+    function layout(draw, bodyPx){
+      let y = draw ? draw.top : 0;
+      const put = (text, font, color, size, gapBefore) => {
+        y += gapBefore + size;
+        if (draw){ g.fillStyle = color; g.font = font; textAt(g, text, 60, y); }
+      };
+      put(EXHIBIT.title || '', '500 104px "Noto Serif KR", serif', '#22211f', 104, 0);
+      if (sub){
+        g.font = '500 104px "Noto Serif KR", serif'; const tw = g.measureText(EXHIBIT.title || '').width;
+        g.font = '400 46px "Noto Serif KR", serif';
+        if (60 + tw + 44 + g.measureText(sub).width <= cw - 60){ if (draw){ g.fillStyle = '#4a4843'; textAt(g, sub, 60 + tw + 44, y); } }
+        else put(sub, '400 46px "Noto Serif KR", serif', '#4a4843', 46, 26);
+      }
+      put(EXHIBIT.artist || '', '400 36px "Noto Sans KR", sans-serif', '#55524c', 36, 52);
+      put(EXHIBIT.period || '', '400 30px "Noto Sans KR", sans-serif', '#8a867f', 30, 18);
+      y += 40; if (draw){ g.fillStyle = '#22211f'; g.fillRect(60, y, 90, 4); }
+      g.font = `400 ${bodyPx}px "Noto Serif KR", serif`;
+      const lines = wrapLines(g, EXHIBIT.intro || '', cw - 120);
+      const lh = Math.round(bodyPx * 1.68), pg = Math.round(bodyPx * 0.7);
+      y += 30;
+      if (draw) g.fillStyle = '#3a3834';
+      for (const l of lines){ if (l === ''){ y += pg; continue; } y += lh; if (draw) textAt(g, l, 60, y); }
+      return y + Math.round(bodyPx * 0.45);   /* 마지막 줄 아래 글자 꼬리까지 */
     }
-    put(EXHIBIT.artist || '', '400 36px "Noto Sans KR", sans-serif', '#55524c', 36, 52);
-    put(EXHIBIT.period || '', '400 30px "Noto Sans KR", sans-serif', '#8a867f', 30, 18);
-    y += 40; g.fillStyle = '#22211f'; g.fillRect(60, y, 90, 4);
-    /* 서문 본문은 명조 */
-    g.fillStyle = '#3a3834'; g.font = '400 37px "Noto Serif KR", serif';
-    const lines = wrapLines(g, EXHIBIT.intro || '', cw - 120);
-    y += 30;
-    for (const l of lines){ if (l === ''){ y += 26; continue; } y += 62; if (y > ch - 20) break; textAt(g, l, 60, y); }
+    const PAD = 70;
+    let bodyPx = 37, total = layout(null, bodyPx);
+    while (total > ch - PAD * 2 && bodyPx > 28){ bodyPx -= 1; total = layout(null, bodyPx); }
+    const top = Math.max(PAD, Math.round((ch - total) / 2));
+    layout({top}, bodyPx);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso;
     const z = HALL.z1 - T/2 - 0.006, x = INTRO_X;
     const p = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({map:t, transparent:true, roughness:.95}));
