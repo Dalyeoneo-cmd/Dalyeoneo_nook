@@ -341,7 +341,8 @@
     .about-body{grid-template-columns:1fr;gap:0}
     /* 세로로 쌓이면 도면이 글 아래로 내려와요 */
     #gallery > div{grid-template-columns:1fr;gap:34px}
-    .gal-plan{justify-self:start;max-width:300px}
+    /* 작가 노트의 캐릭터 그림처럼 가운데로 둬요 */
+    .gal-plan{justify-self:center;max-width:300px}
     /* 세로로 쌓이면 글 칸이 화면 전체 폭이라, 버튼은 글자 길이만큼만.
        단 560px 이하는 원래대로 화면 가득 채워요. */
     @media (min-width:561px){ #gallery .go-btn{display:inline-flex;width:auto} }
