@@ -13,5 +13,15 @@
     "COLOR HOUSE"
   ],
   "desc": "꿈과 현실, 현실과 꿈\n어둠과 빛, 빛과 어둠\n무너진 경계 속, 무엇이 '진짜' 악몽일까",
-  "featured": true
+  "featured": true,
+  "images": [
+    {
+      "photo": "/images/goeri-1-dark.jpg",
+      "caption": "어둠"
+    },
+    {
+      "photo": "/images/goeri-2-light.jpg",
+      "caption": "밝음"
+    }
+  ]
 }
