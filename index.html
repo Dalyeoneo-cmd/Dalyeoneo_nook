@@ -276,6 +276,9 @@
 
   /* 작품 크게 보기 */
   dialog.viewer{border:0;padding:0;margin:0;width:100vw;height:100svh;max-width:none;max-height:none;background:var(--wall);color:var(--ink)}
+  /* 휴대폰 브라우저는 주소창이 숨으면 화면이 더 길어져요. svh 로 두면 그만큼
+     덮개가 모자라서 뒤 페이지가 아래에 비쳐요. dvh 는 그때그때 화면에 맞춰져요. */
+  @supports (height:100dvh){ dialog.viewer{height:100dvh} }
   dialog.viewer::backdrop{background:var(--wall)}
   .viewer-inner{height:100%;display:grid;grid-template-columns:1fr 300px;gap:56px;padding:88px var(--pad) 56px}
   .viewer-art{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
@@ -368,12 +371,19 @@
     .profile figcaption{margin:12px auto 0}
     section{padding:96px var(--pad)}
     .wall{gap:64px 32px}
-    .viewer-inner{grid-template-columns:1fr;grid-template-rows:1fr auto;gap:24px;padding-top:72px}
-    /* 좁은 화면에서는 사진 자리가 좁아요. 작은 사진 줄을 줄이고 큰 사진 높이를 지켜 줘요. */
-    .viewer-art.has-shots{gap:10px;min-height:46svh}
+    /* 좁은 화면에서는 사진과 글을 위아래로 두고 통째로 굴려서 봐요.
+       예전처럼 격자로 높이를 나누면, 설명이 긴 작품은 글이 사진 자리를
+       밀어내서 사진이 손톱만 하게 나와요. */
+    .viewer-inner{display:block;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;
+                  gap:0;padding:72px var(--pad) 56px}
+    .viewer-art{margin-bottom:28px}
+    .viewer-art.has-shots{gap:10px}
     .shot-strip{justify-content:flex-start}
     .shot-strip button{width:44px;height:44px}
-    .viewer-side{gap:20px}
+    .viewer-side{display:block}
+    .viewer-side > div:first-child{overflow:visible}
+    .viewer-count{margin-top:28px}
+    .viewer-nav{margin-top:8px}
   }
   @media (max-width:560px){
     .site-nav{gap:13px}
@@ -1054,7 +1064,12 @@ function fitViewer(){
   let used = 0;
   vArt.querySelectorAll(":scope > .shot-cap, :scope > .shot-strip")
       .forEach(el => { used += el.offsetHeight + 14; });
-  const bw=vArt.clientWidth, bh=Math.max(0, vArt.clientHeight - used);
+  /* 넓은 화면은 사진 자리의 높이에 맞추고, 좁은 화면은 위아래로 굴려 보니까
+     화면 높이의 일정 몫으로 정해요. 그래야 설명이 길든 짧든 사진 크기가 같아요. */
+  const stacked = window.matchMedia("(max-width:900px)").matches;
+  const bw = vArt.clientWidth;
+  const bh = stacked ? Math.round(window.innerHeight * 0.56) - used
+                     : Math.max(0, vArt.clientHeight - used);
   let w=bw, h=w/r; if(h>bh){ h=bh; w=h*r; }
   art.style.width=w+"px"; art.style.height=h+"px";
 }
