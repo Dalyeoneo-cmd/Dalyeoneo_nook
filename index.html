@@ -280,6 +280,24 @@
   .viewer-inner{height:100%;display:grid;grid-template-columns:1fr 300px;gap:56px;padding:88px var(--pad) 56px}
   .viewer-art{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
   .viewer-art .art{flex:none}
+  /* 사진이 여러 장인 작품: 큰 사진 아래에 설명 한 줄과 작은 사진 줄 */
+  .viewer-art.has-shots{flex-direction:column;gap:14px}
+  .shot-cap{flex:none;margin:0;font-size:13px;color:var(--muted);text-align:center;min-height:1.5em;
+            max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* 사진이 많아도 한 줄로만 두고 옆으로 밀어서 봐요. 여러 줄이 되면 큰 사진 자리를 다 먹어요. */
+  .shot-strip{flex:none;display:flex;gap:9px;justify-content:flex-start;max-width:100%;
+              overflow-x:auto;overflow-y:hidden;padding-bottom:2px;scrollbar-width:thin}
+  .shot-strip button{flex:none;width:54px;height:54px;padding:0;border:1px solid var(--line);background:#fff;
+                     cursor:pointer;overflow:hidden;opacity:.55;transition:opacity .15s,border-color .15s}
+  .shot-strip button img{width:100%;height:100%;object-fit:cover;display:block}
+  .shot-strip button:hover{opacity:.85}
+  .shot-strip button[aria-selected="true"]{opacity:1;border-color:var(--ink)}
+  .shot-strip button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  /* 목록에서 '사진 여러 장' 표시 */
+  .shot-badge{position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;gap:4px;
+              padding:3px 7px;font-size:11px;line-height:1;color:#fff;background:rgba(30,32,34,.62);
+              border-radius:3px;font-variant-numeric:tabular-nums;pointer-events:none}
+  .shot-badge svg{width:11px;height:11px;fill:none;stroke:#fff;stroke-width:1.2}
   .viewer-side{display:flex;flex-direction:column;justify-content:space-between;min-height:0}
   .viewer-side .label{font-size:14px;color:var(--muted);line-height:1.8}
   .viewer-side .label .t{font-size:22px;display:block;margin-bottom:8px}
@@ -351,6 +369,10 @@
     section{padding:96px var(--pad)}
     .wall{gap:64px 32px}
     .viewer-inner{grid-template-columns:1fr;grid-template-rows:1fr auto;gap:24px;padding-top:72px}
+    /* 좁은 화면에서는 사진 자리가 좁아요. 작은 사진 줄을 줄이고 큰 사진 높이를 지켜 줘요. */
+    .viewer-art.has-shots{gap:10px;min-height:46svh}
+    .shot-strip{justify-content:flex-start}
+    .shot-strip button{width:44px;height:44px}
     .viewer-side{gap:20px}
   }
   @media (max-width:560px){
@@ -590,6 +612,12 @@ function normalizeWork(r){
     image: localPath(r.image), featured: r.featured === true || r.featured === "true",
     exhibited: listOf(r.exhibited).map(x => String(x).trim()).filter(Boolean),
   };
+  /* 여러 폭으로 된 작품의 각 폭, 부분 사진 같은 것들.
+     대표 사진이 맨 앞이고 추가 사진이 뒤로 이어져요. 크게 보기에서만 써요. */
+  const extra = listOf(r.images)
+    .map(x => ({ src: localPath(x && x.photo), caption: String(clean(x && x.caption)).trim() }))
+    .filter(s => s.src);
+  wk.shots = (wk.image ? [{ src: wk.image, caption: "" }] : []).concat(extra);
   const price = String(clean(r.price)).trim();
   wk.price = /^[\d,\s]+원?$/.test(price) ? parseInt(price.replace(/\D/g, "")) : price;
   if (wk.cat === "미디어 영상") {
@@ -737,7 +765,11 @@ function artHTML(wk, opts={}){
     inner = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${wk.title} 임시 도판">${body}</svg>`;
   }
   const extra = isVideo(wk) ? (opts.note && !wk.video && !wk.embed ? `<p class="media-note">영상 파일이나 주소를 연결하면 여기서 재생됩니다.</p>` : `<span class="play" aria-hidden="true"></span>`) : "";
-  return `<div class="art${isVideo(wk)?" is-video":""}" style="aspect-ratio:${ratio}">${inner}${extra}</div>`;
+  /* 사진이 여러 장이면 목록에서 작게 알려 줘요 */
+  const many = (!opts.plain && (wk.shots||[]).length > 1)
+    ? `<span class="shot-badge" aria-label="사진 ${wk.shots.length}장"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="3.4" y="1.4" width="9.2" height="9.2" rx="1"/><rect x="1.4" y="3.4" width="9.2" height="9.2" rx="1"/></svg>${wk.shots.length}</span>`
+    : "";
+  return `<div class="art${isVideo(wk)?" is-video":""}" style="aspect-ratio:${ratio}">${inner}${extra}${many}</div>`;
 }
 
 /* 크게 보기용: 영상이면 실제 플레이어 */
@@ -749,7 +781,7 @@ function mediaHTML(wk){
   if(isVideo(wk) && wk.embed){
     return `<div class="art" style="aspect-ratio:${ratio}"><iframe src="${toEmbed(wk.embed)}" title="${wk.title}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
   }
-  return artHTML(wk, {note:true});
+  return artHTML(wk, {note:true, plain:true});
 }
 
 function sizeText(wk){
@@ -846,7 +878,7 @@ let heroTimer=null;
 
 function paintHero(){
   const wk=works[heroList[heroPos]];
-  heroArt.innerHTML=artHTML(wk);
+  heroArt.innerHTML=artHTML(wk, {plain:true});
   // 걸리는 높이가 --hero-h 를 넘지 않게 폭을 맞춰요(세로로 긴 작품도 한눈에 들어오게)
   heroArt.style.maxWidth=`calc(var(--hero-h) * ${ratioOf(wk)})`;
   heroLabelText.innerHTML=labelHTML(wk);
@@ -1017,7 +1049,12 @@ function syncFromHash(){
 window.addEventListener("popstate", syncFromHash);
 function fitViewer(){
   const art=vArt.querySelector(".art"); if(!art) return;
-  const r=ratioOf(works[vIndex]), bw=vArt.clientWidth, bh=vArt.clientHeight;
+  const r = vShotRatio || ratioOf(works[vIndex]);
+  /* 작은 사진 줄과 설명이 차지하는 높이는 큰 사진 자리에서 빼요 */
+  let used = 0;
+  vArt.querySelectorAll(":scope > .shot-cap, :scope > .shot-strip")
+      .forEach(el => { used += el.offsetHeight + 14; });
+  const bw=vArt.clientWidth, bh=Math.max(0, vArt.clientHeight - used);
   let w=bw, h=w/r; if(h>bh){ h=bh; w=h*r; }
   art.style.width=w+"px"; art.style.height=h+"px";
 }
@@ -1028,11 +1065,65 @@ function syncModalFlag(){
   document.documentElement.classList.toggle("modal-open", open);
 }
 viewer.addEventListener("close",()=>{ vArt.innerHTML=""; syncModalFlag(); }); // 닫으면 영상 재생도 멈춤
+/* 지금 보고 있는 사진의 자리와 비율. 첫 장은 작품 자체의 비율을 써요. */
+let vShot=0, vShotRatio=null;
+/* 한 장을 큰 자리에 그려요. 첫 장은 지금까지 하던 대로(영상이면 재생기) 보여 주고,
+   둘째 장부터는 사진만 보여 줘요. 작품 목록의 비율(_r)은 첫 장 것만 쓰니까
+   둘째 장부터는 data-wi 를 붙이지 않아요. */
+function paintShot(){
+  const wk=works[vIndex], shots=wk.shots||[];
+  const old=vArt.querySelector(".shot-cap"), oldStrip=vArt.querySelector(".shot-strip");
+  if(vShot===0 || !shots[vShot]){
+    vShotRatio=null;
+    vArt.insertAdjacentHTML("afterbegin", mediaHTML(wk));
+  } else {
+    const s=shots[vShot];
+    vShotRatio = ratioOf(wk);
+    vArt.insertAdjacentHTML("afterbegin",
+      `<div class="art" style="aspect-ratio:${vShotRatio}"><img src="${s.src}" alt="${esc(wk.title)}${s.caption?", "+esc(s.caption):""}"></div>`);
+  }
+  if(old) vArt.appendChild(old);
+  if(oldStrip) vArt.appendChild(oldStrip);
+  const cap=shots[vShot] ? shots[vShot].caption : "";
+  if(old) old.textContent = cap;
+  vArt.querySelectorAll(".shot-strip button").forEach((b,i)=>{
+    b.setAttribute("aria-selected", i===vShot ? "true" : "false");
+    if(i===vShot) b.scrollIntoView({block:"nearest", inline:"nearest"});
+  });
+  fitViewer();
+  const img=vArt.querySelector(".art img");
+  if(img){
+    const done=()=>{
+      if(img.hasAttribute("data-wi")) { applyNaturalRatio(img); return; }
+      if(!img.naturalWidth) return;
+      vShotRatio = img.naturalWidth/img.naturalHeight;
+      img.closest(".art").style.aspectRatio = vShotRatio;
+      fitViewer();
+    };
+    if(img.complete) done(); else img.addEventListener("load", done, {once:true});
+  }
+}
+function showShot(i){
+  const shots=works[vIndex].shots||[];
+  if(i<0||i>=shots.length||i===vShot) return;
+  vShot=i;
+  const art=vArt.querySelector(".art"); if(art) art.remove();
+  paintShot();
+}
 function renderViewer(){
   const wk=works[vIndex], list=visibleIndexes(), pos=list.indexOf(vIndex);
-  vArt.innerHTML=mediaHTML(wk);
-  fitViewer();
-  const vImg = vArt.querySelector("img[data-wi]"); if(vImg && vImg.complete) applyNaturalRatio(vImg);
+  const shots=wk.shots||[];
+  vShot=0; vShotRatio=null;
+  const many = shots.length>1;
+  vArt.classList.toggle("has-shots", many);
+  vArt.innerHTML = many
+    ? `<p class="shot-cap"></p>
+       <div class="shot-strip" role="tablist" aria-label="${esc(wk.title)} 사진 고르기">${
+         shots.map((s,i)=>`<button type="button" role="tab" aria-selected="${i===0}" data-shot="${i}"
+           aria-label="${i+1}번째 사진${s.caption?" — "+esc(s.caption):""}"><img src="${s.src}" alt="" loading="lazy"></button>`).join("")
+       }</div>`
+    : "";
+  paintShot();
   document.getElementById("vLabel").innerHTML=labelHTML(wk);
   document.getElementById("vNum").textContent = wk.number ? `작품 번호 ${wk.number}` : "";
   document.getElementById("vDesc").textContent=wk.desc||"";
@@ -1047,6 +1138,8 @@ function renderViewer(){
 /* 이전·다음 작품 사진을 미리 받아둬요. 넘길 때 빈 칸이 보이지 않게요. */
 function preloadNeighbors(){
   const list=visibleIndexes(), pos=list.indexOf(vIndex);
+  /* 지금 작품의 다른 사진들을 먼저 받아둬요. 눌렀을 때 빈 칸이 보이지 않게요. */
+  (works[vIndex].shots||[]).slice(1).forEach(s => { const im=new Image(); im.src=s.src; });
   if(pos<0) return;
   [-1, 1].forEach(d => {
     const wk = works[list[(pos + d + list.length) % list.length]];
@@ -1068,7 +1161,24 @@ viewer.close=function(fromHash){          /* 닫으면 주소도 원래대로 */
 };
 document.getElementById("vClose").onclick=()=>viewer.close();
 viewer.addEventListener("cancel",()=>{ if(location.hash) history.pushState({}, "", location.pathname + location.search); });
-viewer.addEventListener("keydown",e=>{ if(e.key==="ArrowRight") step(1); if(e.key==="ArrowLeft") step(-1); });
+/* 작은 사진을 누르면 그 사진이 크게 보여요 */
+vArt.addEventListener("click", e => {
+  const b = e.target.closest(".shot-strip button"); if(!b) return;
+  showShot(+b.dataset.shot);
+});
+viewer.addEventListener("keydown",e=>{
+  if(e.key!=="ArrowRight" && e.key!=="ArrowLeft") return;
+  const d = e.key==="ArrowRight" ? 1 : -1;
+  /* 작은 사진 줄에 초점이 있으면 사진을 넘기고, 아니면 지금처럼 작품을 넘겨요 */
+  const b = document.activeElement && document.activeElement.closest &&
+            document.activeElement.closest(".shot-strip button");
+  if(b){
+    const next = +b.dataset.shot + d, btns = vArt.querySelectorAll(".shot-strip button");
+    if(btns[next]){ e.preventDefault(); showShot(next); btns[next].focus(); }
+    return;
+  }
+  step(d);
+});
 
 document.getElementById("vShows").addEventListener("click",e=>{ const s=e.target.closest("button[data-show]"); if(s) openShow(s.dataset.show); });
 

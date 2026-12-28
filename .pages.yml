@@ -53,6 +53,20 @@ content:
         label: 작품 사진
         type: image
         description: "사이트에는 올린 사진의 비율 그대로 보여요. 작품 가장자리에 맞춰 자르고 긴 쪽 2000px 정도로 줄여서 올려 주세요. 영상은 대표 장면을 올리면 목록에 보여요."
+      - name: images
+        label: 추가 사진
+        type: object
+        list: true
+        description: "여러 폭이 모여 한 작품인 경우 각 폭을, 또는 부분·측면·설치 사진을 올려요. 위의 작품 사진이 대표로 맨 앞에 오고, 여기 올린 순서대로 뒤에 이어져요. 작품을 크게 본 화면에서만 보이고, 목록·첫 화면·보증서·포트폴리오에는 대표 사진만 나와요."
+        fields:
+          - name: photo
+            label: 사진
+            type: image
+            required: true
+          - name: caption
+            label: 사진 설명
+            type: string
+            description: "이 사진을 볼 때 사진 아래에 보여요. 예: 왼쪽 — 어둠. 비워 두면 아무것도 안 보여요."
       - name: medium
         label: 재료
         type: string
