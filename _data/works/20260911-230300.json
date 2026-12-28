@@ -3,7 +3,7 @@
   "number": "Dp-2026-006",
   "year": "2026.8",
   "cat": "회화",
-  "image": "/images/mtx0xryp-ftd05qek.jpg",
+  "image": "/images/emotion-prologue-full.jpg",
   "medium": "나무판에 아크릴",
   "h": 91,
   "w": 109.2,
@@ -46,6 +46,10 @@
     {
       "photo": "/images/emotion-prologue-8.jpg",
       "caption": "제7장 욕(欲). Chapter 7: Desire"
+    },
+    {
+      "photo": "/images/mtx0xryp-ftd05qek.jpg",
+      "caption": "전시 전경"
     }
   ]
 }

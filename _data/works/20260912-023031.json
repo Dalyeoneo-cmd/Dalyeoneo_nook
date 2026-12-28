@@ -3,7 +3,7 @@
   "number": "Dp-2026-003",
   "year": "2026.7",
   "cat": "회화",
-  "image": "/images/mtx8dc45-vbufy8if.jpg",
+  "image": "/images/goeri-full.jpg",
   "medium": "캔버스에 아크릴",
   "h": 64.5,
   "w": 90,
@@ -22,6 +22,10 @@
     {
       "photo": "/images/goeri-2-light.jpg",
       "caption": "밝음"
+    },
+    {
+      "photo": "/images/mtx8dc45-vbufy8if.jpg",
+      "caption": "전시 전경"
     }
   ]
 }
